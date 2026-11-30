@@ -37,8 +37,24 @@ la tarjeta sigue como antes (API en `localhost:5000` o, si no responde, **reglas
 - "Diagnosticar Ahora" responde de inmediato: no espera lecturas nuevas.
 - Si las lecturas tienen más de 30 s, la tarjeta avisa que no son en vivo. También avisa si tienen cortes.
 - Pérdida óptica y resistencia en serie se muestran juntas como "Requiere inspección".
-- No diagnostica con un sensor fallido, con el voltaje al tope (4.99 V o más) o fuera del rango entrenado.
-- "Confianza" es la probabilidad que da el modelo, no la probabilidad real de acertar.
+- No diagnostica con un sensor fallido ni fuera del rango entrenado.
+
+### Reglas de decisión (en `modelo.js`, sobre el modelo; no cambian el entrenamiento)
+
+| Situación | Resultado |
+|---|---|
+| Pausa de más de 60 s dentro de las 15 lecturas | "Juntando lecturas" |
+| Promedio de 4.5 V o más con la última en 3.9 V o más; o alguna al tope y ninguna bajo 3.9 V | "Operación Óptima" **por regla**, sin porcentajes. No detecta pérdidas leves |
+| Salto de más de 0.6 V entre lecturas, o algunas al tope sin cumplir lo anterior | "Lectura inestable" |
+| Falla con probabilidad suavizada menor a 70 %, o "requiere inspección" con temperatura no vista | "Sin falla confirmada" |
+| Resto | Resultado del modelo |
+
+- Las probabilidades se suavizan (temperatura 1.5) y la mayor se limita a **85 %**, o a **65 %** si el
+  DS18B20 está a más de 2 °C del rango entrenado (22.4 a 32.4 °C).
+- Motivo: dejando un día fuera, con las clases agrupadas, las predicciones con 80 a 90 % de confianza
+  acertaron entre 57 y 69 %. La temperatura 1.5 se eligió con esos mismos datos (con fallas simuladas).
+- "Confianza" es ese valor limitado, no la probabilidad real de acertar. Los topes son decisiones de diseño.
+- `predecir.py` y las métricas de abajo usan el modelo **sin** estas reglas.
 - Paridad con Python: `py -3.13 ml/probar_web.py` (necesita Node).
 
 ## Clases
@@ -122,7 +138,7 @@ El `luz` actual no alcanza para compensar la diferencia entre días.
   con resistencias añadidas. Esos efectos son estimaciones gruesas.
 - Se supone que la falla no afecta al fototransistor ni a las temperaturas, y que está presente en
   toda la ventana.
-- Con el ADC al tope (5 V) no se puede clasificar.
+- Con el ADC al tope (5 V) el modelo no puede clasificar; el dashboard decide "normal" por regla.
 
 ## Qué haría falta para mejorarlo
 

@@ -2320,7 +2320,8 @@
       if (r.motivo) {
         const motivos = {
           sensor: ['Sensor sin lectura', 'Algún sensor reportó un fallo en esas lecturas. Revisa sus conexiones.'],
-          tope: ['Voltaje al tope', 'El voltaje llegó al límite de medición (5 V). En ese rango el modelo no puede distinguir fallas.'],
+          corte: ['Juntando lecturas', `Hubo una pausa larga en la transmisión. Hay ${r.nuevas} de ${modelo.ventana} lecturas nuevas desde entonces.`],
+          inestable: ['Lectura inestable', r.x && `El voltaje cambió de golpe (entre ${r.x.volt_min.toFixed(2)} y ${r.x.volt_max.toFixed(2)} V). Puede ser una sombra pasajera o una conexión floja. Espera 30 s con el panel quieto; si sigue, revisa cables y contactos.`],
           rango: ['Voltaje fuera de rango', 'El voltaje está fuera de lo que el modelo conoce. Revisa las conexiones del panel y la iluminación.']
         };
         const [titulo, texto] = motivos[r.motivo];
@@ -2328,22 +2329,46 @@
         return;
       }
 
-      // Pérdida óptica y resistencia en serie se muestran juntas: el modelo las confunde
+      const etiqueta = (texto, resaltada) => `<span class="px-2 py-0.5 rounded text-[11px] font-mono border ${resaltada ? 'bg-brand-yellow/15 text-brand-yellow border-brand-yellow/30 font-medium' : 'bg-neutral-900 text-neutral-400 border-neutral-800'}">${texto}</span>`;
+
+      // Voltaje alto o al tope: lo decide una regla, así que no hay porcentajes del modelo
+      if (r.regla === 'alto') {
+        const detalle = r.enTope
+          ? 'El voltaje está en el límite de medición (5 V) o muy cerca, lo esperado a pleno sol.'
+          : `El voltaje está alto (promedio ${r.x.volt_media.toFixed(2)} V).`;
+        renderXGBoostResult({
+          maintenance_required: false,
+          diagnostic_message: `El panel está generando bien. ${detalle} No se ven señales de falla; en este rango no se pueden detectar pérdidas leves. ${origen}`,
+          anomaly_score: null,
+          confidence_score: null
+        }, latencia);
+        document.getElementById('xgb-affected-vars-container').innerHTML =
+          '<span class="text-[11px] text-neutral-400 font-mono">Estado por regla de voltaje (sin XGBoost)</span>';
+        return;
+      }
+
       const grupos = [
-        { nombre: 'Normal', p: r.p[0], msg: 'Las lecturas evaluadas se parecen a la operación normal registrada.' },
-        { nombre: 'Requiere inspección', p: r.p[1] + r.p[3], msg: 'Patrón compatible con pérdida óptica (suciedad o amarillamiento) o aumento de resistencia en serie (corrosión). Limpia el panel y, si continúa, revisa celdas y conexiones.' },
-        { nombre: 'Sombra parcial', p: r.p[2], msg: 'Patrón compatible con sombra parcial. Revisa si hay algo obstruyendo el panel.' }
+        { nombre: 'Normal', msg: 'Las lecturas evaluadas se parecen a la operación normal registrada.' },
+        { nombre: 'Requiere inspección', msg: 'Patrón compatible con pérdida óptica (suciedad o amarillamiento) o aumento de resistencia en serie (corrosión). Limpia el panel y, si continúa, revisa celdas y conexiones.' },
+        { nombre: 'Sombra parcial', msg: 'Patrón compatible con sombra parcial. Revisa si hay algo obstruyendo el panel.' }
       ];
-      const mejor = grupos.reduce((a, b) => (b.p > a.p ? b : a));
-      renderXGBoostResult({
-        maintenance_required: mejor !== grupos[0],
-        diagnostic_message: `${mejor.msg} ${origen} Resultado orientativo: modelo experimental entrenado con fallas simuladas.`,
-        anomaly_score: 1 - grupos[0].p,
-        confidence_score: (mejor.p * 100).toFixed(1)
-      }, latencia);
-      document.getElementById('xgb-affected-vars-container').innerHTML =
-        '<span class="text-[11px] text-neutral-400 font-mono mr-1">Probabilidad por clase:</span>' +
-        grupos.map(g => `<span class="px-2 py-0.5 rounded text-[11px] font-mono border ${g === mejor ? 'bg-brand-yellow/15 text-brand-yellow border-brand-yellow/30 font-medium' : 'bg-neutral-900 text-neutral-400 border-neutral-800'}">${g.nombre} ${(g.p * 100).toFixed(0)}%</span>`).join(' ');
+      const aviso = r.fueraTemp
+        ? ` La temperatura (${r.x.temp_ds18b20.toFixed(0)} °C) está fuera de la usada al entrenar (${r.rangoTemp[0].toFixed(0)} a ${r.rangoTemp[1].toFixed(0)} °C): confianza limitada.`
+        : '';
+      const chips = '<span class="text-[11px] text-neutral-400 font-mono mr-1">Probabilidad por clase:</span>' +
+        grupos.map((g, k) => etiqueta(`${g.nombre} ${(r.p[k] * 100).toFixed(0)}%`, k === r.clase)).join(' ');
+
+      if (!r.concluyente) {
+        renderSinDiagnostico('Sin falla confirmada', `Hay una señal de "${grupos[r.clase].nombre.toLowerCase()}", pero no es suficiente para pedir mantenimiento. Sigue monitoreando.${aviso} ${origen}`);
+      } else {
+        renderXGBoostResult({
+          maintenance_required: r.clase !== 0,
+          diagnostic_message: `${grupos[r.clase].msg}${aviso} ${origen} Resultado orientativo: modelo experimental entrenado con fallas simuladas.`,
+          anomaly_score: 1 - r.p[0],
+          confidence_score: (r.p[r.clase] * 100).toFixed(1)
+        }, latencia);
+      }
+      document.getElementById('xgb-affected-vars-container').innerHTML = chips;
     }
 
     async function triggerXGBoostInference(forceManual = false) {
@@ -2467,7 +2492,7 @@
         title.className = "font-bold text-sm tracking-wide text-brand-yellow uppercase font-mono";
         title.innerText = "Mantenimiento Requerido";
         scoreBadge.className = "text-xs font-mono px-2 py-0.5 rounded bg-brand-yellow text-black font-extrabold shadow-sm";
-        scoreBadge.innerText = `Anomalía: ${(data.anomaly_score * 100).toFixed(0)}%`;
+        scoreBadge.innerText = data.anomaly_score == null ? 'Anomalía: --' : `Anomalía: ${(data.anomaly_score * 100).toFixed(0)}%`;
         messageEl.className = "text-sm sm:text-[15px] font-sans text-neutral-100 leading-relaxed font-medium bg-neutral-900/90 p-3.5 rounded-lg border border-brand-yellow/30";
       } else {
         card.className = "lg:col-span-8 flex flex-col justify-between p-4 rounded-xl bg-neutral-950/60 border border-emerald-500/30 transition-all";
@@ -2476,11 +2501,11 @@
         title.className = "font-bold text-sm tracking-wide text-emerald-400 uppercase font-mono";
         title.innerText = "Operación Óptima";
         scoreBadge.className = "text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30";
-        scoreBadge.innerText = `Anomalía: ${(data.anomaly_score * 100).toFixed(0)}%`;
+        scoreBadge.innerText = data.anomaly_score == null ? 'Anomalía: --' : `Anomalía: ${(data.anomaly_score * 100).toFixed(0)}%`;
         messageEl.className = "text-sm sm:text-[15px] font-sans text-neutral-200 leading-relaxed font-normal bg-neutral-900/50 p-3.5 rounded-lg border border-neutral-800/80";
       }
 
-      confidenceEl.innerText = `${data.confidence_score}%`;
+      confidenceEl.innerText = data.confidence_score == null ? '--%' : `${data.confidence_score}%`;
       latencyEl.innerText = `${latencyMs} ms`;
       timestampEl.innerText = `Última inferencia: ${new Date().toLocaleTimeString()}`;
 
