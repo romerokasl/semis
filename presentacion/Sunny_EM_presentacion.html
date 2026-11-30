@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunny.EM — Presentación del proyecto</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='167 125 566 640'%3E%3Cg fill='%23FAD903'%3E%3Cpath id='a' d='M410 135H605L527.5 290H410L332.5 445H410L332.5 600H177.5L255 445H177.5L255 290H332.5Z'/%3E%3Cuse href='%23a' transform='rotate(180 450 445)'/%3E%3C/g%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#080808;--card:#121215;--line:#2a2a31;--txt:#f4f4f5;--mut:#a1a1aa;--y:#FFDE00;
+        --sans:'Inter','Segoe UI',sans-serif;--mono:'JetBrains Mono',Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;color:var(--txt);font-family:var(--sans);overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;flex:none;width:1280px;height:720px;background:var(--bg)}
+  .slide{position:absolute;inset:0;padding:48px 60px 56px;display:none;flex-direction:column;background:var(--bg);overflow:hidden}
+  .slide.active{display:flex}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--y);margin-bottom:8px}
+  h1{font-size:76px;font-weight:800;letter-spacing:-.03em}
+  h2{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-bottom:26px}
+  h3{font-size:20px;font-weight:700;margin-bottom:10px}
+  p,li{font-size:18px;line-height:1.5;color:#d4d4d8}
+  ul{padding-left:20px}li{margin-bottom:6px}li::marker{color:var(--y)}
+  .y{color:var(--y)}.mut{color:var(--mut)}
+  code,.mono{font-family:var(--mono)}code{color:var(--y);font-size:.92em}
+  .body{flex:1;min-height:0;display:flex;flex-direction:column}
+  .cols{display:grid;gap:22px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .card.hl{border-color:var(--y)}
+  .note{margin-top:18px;border-left:4px solid var(--y);background:var(--card);padding:12px 18px;border-radius:0 10px 10px 0;font-size:17px}
+  .foot{position:absolute;left:60px;right:60px;bottom:18px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:#71717a}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);font-size:17px}
+  th{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--y)}
+  pre{font-family:var(--mono);font-size:15px;line-height:1.6;background:#0d0d10;border:1px solid var(--line);border-radius:12px;padding:18px 20px;white-space:pre-wrap;color:#e4e4e7}
+  .diagram{display:block;width:100%;height:100%}
+  [contenteditable]{outline:none;border-bottom:1px dashed transparent}
+  [contenteditable]:hover,[contenteditable]:focus{border-bottom-color:var(--y)}
+
+  /* Portada y cierre */
+  .center{align-items:center;justify-content:center;text-align:center}
+  .logo{width:150px;height:170px;margin-bottom:14px;filter:drop-shadow(0 0 22px #ffde0045)}
+  .meta{margin-top:40px;display:flex;flex-direction:column;gap:6px;align-items:center}
+
+  /* Cifras grandes */
+  .stat b{display:block;font-size:46px;font-weight:800;color:var(--y);line-height:1.15}
+  .stat>span{font-size:15px;color:var(--mut)}
+
+  /* Espacios para imágenes */
+  .slotwrap{display:flex;flex-direction:column;min-height:0;min-width:0;height:100%}
+  .cap{font-family:var(--mono);font-size:14px;color:var(--mut);text-align:center;padding-top:8px}
+  .slot{flex:1;min-height:0;position:relative;border:2px dashed #55555f;border-radius:14px;background:var(--card);cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .slot:hover,.slot.over{border-color:var(--y);background:#17170f}
+  .slot .ph{text-align:center;padding:16px;pointer-events:none}
+  .slot .ph strong{display:block;font-size:22px;margin-bottom:6px}
+  .slot .ph small{display:block;font-size:14px;color:var(--mut);line-height:1.6}
+  .slot .ph i{display:block;font-style:normal;font-size:38px;color:var(--y);line-height:1;margin-bottom:8px}
+  .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .slot.filled{border-style:solid;border-color:var(--line);cursor:default;background:#0c0c0e}
+  .slot.filled .ph{display:none}
+  .slot .tools{position:absolute;right:10px;top:10px;display:none;gap:6px;z-index:2}
+  .slot.filled:hover .tools{display:flex}
+  .tools button{font-family:var(--mono);font-size:12px;background:#000c;color:var(--txt);border:1px solid #52525b;border-radius:6px;padding:6px 10px;cursor:pointer}
+  .tools button:hover{border-color:var(--y);color:var(--y)}
+
+  /* Matriz de confusión */
+  .cm td,.cm th{text-align:center;padding:0;height:62px;border:3px solid var(--bg);font-size:18px}
+  .cm th{height:36px;font-size:12px;color:var(--mut);letter-spacing:0;text-transform:none}
+  .cm td.lab{font-family:var(--mono);font-size:13px;color:var(--mut);text-align:right;padding-right:10px;width:120px}
+
+  /* Progreso */
+  #prog{position:fixed;left:0;bottom:0;height:3px;background:var(--y);z-index:9;transition:width .2s}
+
+  /* Iconos y logos */
+  .ico{width:38px;height:38px;fill:none;stroke:var(--y);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px;display:block}
+  .chip{position:absolute;right:60px;top:62px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:15px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 18px 8px 10px}
+  .sw{font-style:normal;font-weight:800;font-size:13px;background:#d8232a;color:#fff;border-radius:999px;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+  .tec{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:16px;flex:1;min-height:0}
+  .tec .card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px}
+  .tec .marca{width:52px;height:52px;display:flex;align-items:center;justify-content:center;position:relative}
+  .tec .marca img{width:100%;height:100%;object-fit:contain}
+  .tec .marca em{font-style:normal;font-family:var(--mono);font-weight:700;font-size:15px;color:#000;background:var(--y);border-radius:12px;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+  .tec .marca em.rojo{background:#d8232a;color:#fff}
+  .tec b{font-size:17px}.tec small{font-size:13px;color:var(--mut)}
+  .fila{display:flex;gap:26px;justify-content:center;align-items:center;margin-top:30px}
+  .fila img{width:38px;height:38px;object-fit:contain}
+  .duelo{position:relative}
+  .vs{position:absolute;left:50%;top:44%;translate:-50% -50%;z-index:3;width:54px;height:54px;border-radius:50%;background:var(--y);color:#000;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px var(--bg);pointer-events:none}
+
+  /* Portada */
+  .orbitas{position:absolute;left:50%;top:190px;width:0;height:0;pointer-events:none}
+  .orbitas i{position:absolute;border:1px solid #ffde0030;border-radius:50%;translate:-50% -50%}
+  .orbitas i::after{content:'';position:absolute;left:50%;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--y);box-shadow:0 0 14px var(--y)}
+  .orbitas i:nth-child(1){width:260px;height:260px}.orbitas i:nth-child(2){width:440px;height:440px}.orbitas i:nth-child(3){width:660px;height:660px}
+  .center>*:not(.orbitas){position:relative}
+
+  /* Gráficas */
+  .grafica{position:relative;flex:1;min-height:0}
+  .grafica svg{display:block;width:100%;height:100%}
+  .grafica text{font-family:var(--mono);font-size:12px;fill:var(--mut)}
+  .titg{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+  .titg h3{margin:0;font-size:18px}.titg span{font-size:13px;color:var(--mut)}
+  .leyenda{display:flex;gap:20px;font-size:14px;color:var(--mut);margin-bottom:12px}
+  .leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+  .barra{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin-bottom:14px}
+  .barra>span{font-size:14px;color:var(--mut);text-align:right}
+  .barra .pista{display:flex;flex-direction:column;gap:2px}
+  .barra .v{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;height:18px}
+  .barra .v i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--y);width:calc(var(--w) * .82%);transform-origin:left}
+  .barra .v.base i{background:#71717a}
+  .barra .v:hover i{filter:brightness(1.25)}
+  .embudo{margin-top:20px;display:flex;flex-direction:column;gap:8px}
+  .embudo .barra{grid-template-columns:170px 1fr;margin:0}
+  #tip{position:fixed;display:none;pointer-events:none;z-index:20;background:#000;border:1px solid #52525b;border-radius:8px;padding:7px 11px;font-family:var(--mono);font-size:12px;white-space:pre;line-height:1.6}
+
+  /* Motion: el estado sin animación es siempre el final (así funciona el PDF) */
+  @keyframes subir{from{opacity:0;transform:translateY(22px)}}
+  @keyframes entrar{from{opacity:0}}
+  @keyframes crecer{from{transform:scaleX(0)}}
+  @keyframes revelar{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% 0 -10% 0)}}
+  @keyframes girar{to{rotate:360deg}}
+  @keyframes flotar{50%{transform:translateY(-10px)}}
+  @keyframes marchar{to{stroke-dashoffset:-26}}
+  @keyframes latir{50%{box-shadow:0 0 0 6px var(--bg),0 0 26px 8px #ffde0066}}
+  .slide.active .kicker,.slide.active h2{animation:subir .5s ease-out both}
+  .slide.active h2{animation-delay:.08s}
+  .slide.active .body .card,.slide.active .body pre,.slide.active .note,.slide.active .cadena,.slide.active tr,.slide.active .slotwrap,.slide.active .chip{animation:subir .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:.2s}
+  .slide.active .cols>:nth-child(2),.slide.active .tec>:nth-child(2),.slide.active tr:nth-child(2){animation-delay:.3s}
+  .slide.active .cols>:nth-child(3),.slide.active .tec>:nth-child(3),.slide.active tr:nth-child(3){animation-delay:.4s}
+  .slide.active .cols>:nth-child(4),.slide.active .tec>:nth-child(4),.slide.active tr:nth-child(4){animation-delay:.5s}
+  .slide.active .tec>:nth-child(n+5),.slide.active tr:nth-child(5),.slide.active .duelo>:nth-child(n+3){animation-delay:.6s}
+  .slide.active .tec>:nth-child(n+9){animation-delay:.75s}
+  .slide.active .tec>:nth-child(n+13){animation-delay:.9s}
+  .slide.active .note{animation-delay:.8s}
+  .slide.active .nodo{animation:entrar .5s ease-out both;animation-delay:var(--d)}
+  .slide.active .diagram>g,.slide.active .diagram>text{animation:entrar .7s ease-out .25s both}
+  .slide.active .trazo{animation:revelar 1.8s ease-out .35s both}
+  .slide.active .barra .v i{animation:crecer .9s cubic-bezier(.2,.8,.2,1) .45s both}
+  .marcha{stroke-dasharray:7 6;animation:marchar .8s linear infinite}
+  .slide.active.center>*:not(.orbitas){animation:subir .7s ease-out both}
+  .slide.active.center>:nth-child(3){animation-delay:.15s}.slide.active.center>:nth-child(4){animation-delay:.3s}
+  .slide.active.center>:nth-child(5){animation-delay:.45s}.slide.active.center>:nth-child(n+6){animation-delay:.65s}
+  .slide.active.center>.logo{animation:flotar 3.6s ease-in-out infinite}
+  .slide.active .orbitas i{animation:girar 14s linear infinite}
+  .slide.active .orbitas i:nth-child(2){animation-duration:22s;animation-direction:reverse}
+  .slide.active .orbitas i:nth-child(3){animation-duration:34s}
+  .slide.active .vs{animation:latir 2s ease-in-out infinite}
+  body.quieto *,body.quieto *::after{animation:none!important}
+  body.quieto .fx{display:none}
+
+  /* Ajustes de proporción */
+  .fill{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .fill>.card{display:flex;flex-direction:column;justify-content:center}
+  .col{display:flex;flex-direction:column;min-height:0}
+  ul.holgada{list-style:none;padding:0;counter-reset:n}
+  ul.holgada li{font-size:18px;margin:0;padding:12px 0 12px 28px;border-bottom:1px solid var(--line);position:relative}
+  ul.holgada li:last-child{border-bottom:none}
+  ul.holgada li::before{content:'';position:absolute;left:4px;top:22px;width:8px;height:8px;border-radius:50%;background:var(--y)}
+  ul.holgada.num li{padding-left:40px}
+  ul.holgada.num li::before{counter-increment:n;content:counter(n);width:24px;height:24px;top:13px;left:0;color:#000;font:700 13px/24px var(--mono);text-align:center}
+  .fill>.card.arriba{justify-content:flex-start}
+  .logos-mini{display:flex;gap:12px;margin-bottom:16px}
+  .logos-mini img{width:30px;height:30px;object-fit:contain}
+  .json{background:none;border:none;padding:4px 0;font-size:17px;line-height:1.75;flex:1;display:flex;align-items:center}
+  .graf{justify-content:flex-start!important}
+  .barras{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+  .graf .barra{margin:0}
+  .graf .barra>span{font-size:15px}
+  .graf .barra .v{height:22px;font-size:14px}
+  .graf .barra .v i{height:18px}
+  .ble{flex:1;margin-top:20px;padding:18px 24px}
+  .ble-fila{display:flex;align-items:center;gap:14px;margin-top:14px}
+  .trozo{border:1px solid var(--line);background:#0d0d10;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+  .trozo small{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .trozo code{font-size:17px;color:var(--txt)}
+  .trozo.ok{border-color:var(--y);flex:1}
+  .trozo.ok code{color:var(--y)}
+  .flecha{width:54px;height:20px;flex:none}
+  .concl{display:flex;flex-direction:column;gap:18px;padding:26px 28px}
+  .concl .num{font-family:var(--mono);font-size:14px;letter-spacing:.12em;color:var(--y)}
+  .concl .ico{width:44px;height:44px;margin-bottom:16px}
+  .concl h3{font-size:23px}
+  .concl p{font-size:18px}
+  .cadena{flex:1;display:flex;align-items:center;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 40px}
+  .cadena span{display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:600;font-size:16px;white-space:nowrap}
+  .cadena img{width:64px;height:64px;object-fit:contain;padding:15px;border-radius:50%;background:#0b0b0d;border:1px solid #3f3f46}
+  .cadena i{flex:1;height:2px;margin:0 14px 30px;background:repeating-linear-gradient(90deg,var(--y) 0 8px,transparent 8px 14px);animation:fluir .9s linear infinite}
+  @keyframes fluir{to{background-position:14px 0}}
+
+  /* Portada */
+  .portada-slide{padding:0}
+  .slot.fondo,.slot.fondo:hover{position:absolute;inset:0;border:none;border-radius:0;display:block;background:radial-gradient(circle at 26% 48%,#1c1b0f 0,#0b0b0c 52%,#080808 100%)}
+  .slot.fondo.over{box-shadow:inset 0 0 0 3px var(--y)}
+  .slot.fondo img{object-fit:cover;z-index:0}
+  .slot.fondo::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(90deg,rgba(8,8,8,.42) 0%,rgba(8,8,8,.6) 36%,rgba(8,8,8,.86) 56%,rgba(8,8,8,.93) 100%),
+               linear-gradient(180deg,rgba(8,8,8,.55) 0%,transparent 24%,transparent 70%,rgba(8,8,8,.85) 100%)}
+  .slot.fondo .ph{position:absolute;left:28px;bottom:22px;z-index:2;text-align:left;padding:8px 14px;border:1px dashed #55555f;border-radius:10px;background:#000b}
+  .slot.fondo .ph i{display:inline;font-size:15px;margin:0 6px 0 0}
+  .slot.fondo .ph strong{display:inline;font-size:13px}
+  .slot.fondo .ph small{font-size:11px;margin-top:2px}
+  .slot.fondo .tools{z-index:3}
+  .portada{position:absolute;inset:0;z-index:2;pointer-events:none;display:grid;grid-template-columns:590px 1fr;align-items:center;padding:0 80px 0 34px;gap:16px}
+  .panelbox svg{display:block;width:590px;height:490px}
+  .marca-txt{display:flex;flex-direction:column;align-items:flex-start}
+  .titulo{display:flex;align-items:center;gap:20px}
+  .titulo svg{width:86px;height:97px;flex:none;filter:drop-shadow(0 0 18px #ffde0040)}
+  .titulo h1{font-size:76px;line-height:1}
+  .sub{font-size:20px;margin-top:18px;max-width:470px;line-height:1.45;text-wrap:balance}
+  .raya{width:56px;height:3px;background:var(--y);border-radius:2px;margin:28px 0 24px}
+  .lbl{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--y);margin-bottom:8px}
+  .equipo{display:flex;gap:8px}
+  .equipo span{font-size:15px;font-weight:600;padding:6px 14px;border-radius:999px;background:rgba(24,24,27,.85);border:1px solid #3f3f46}
+  .datos{display:flex;gap:34px;margin-top:22px}
+  .datos div{display:flex;flex-direction:column}
+  .datos span{font-size:16px;margin-top:2px}
+  @keyframes entrarIzq{from{opacity:0;transform:translateX(-40px)}}
+  @keyframes girarT{to{transform:rotate(360deg)}}
+  @keyframes barrido{from{transform:translateX(-260px)}55%,to{transform:translateX(640px)}}
+  @keyframes pulso{50%{opacity:.5}}
+  .slide.active .panelbox{animation:entrarIzq .9s cubic-bezier(.2,.8,.2,1) both}
+  .slide.active .marca-txt>*{animation:subir .6s ease-out both}
+  .slide.active .marca-txt>:nth-child(2){animation-delay:.12s}.slide.active .marca-txt>:nth-child(3){animation-delay:.22s}
+  .slide.active .marca-txt>:nth-child(4){animation-delay:.3s}.slide.active .marca-txt>:nth-child(n+5){animation-delay:.4s}
+  .brillo{animation:barrido 5s ease-in-out 1s infinite}
+  .rayos{transform-box:fill-box;transform-origin:center;animation:girarT 40s linear infinite}
+  .halo{animation:pulso 3.2s ease-in-out infinite}
+  .slide.active .trozo{animation:subir .5s ease-out both;animation-delay:var(--d)}
+
+  /* Ayuda y avisos (sin botones en pantalla) */
+  #ayuda{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000b;z-index:30}
+  #ayuda.ver{display:flex}
+  #ayuda>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;min-width:360px}
+  #ayuda h3{font-size:16px;margin-bottom:14px}
+  #ayuda dl{display:grid;grid-template-columns:auto 1fr;gap:9px 22px;font-size:14px}
+  #ayuda dt{font-family:var(--mono);color:var(--y)}
+  #ayuda dd{color:#d4d4d8}
+  #aviso{position:fixed;left:50%;bottom:26px;translate:-50% 0;z-index:25;background:#000d;border:1px solid #3f3f46;border-radius:999px;padding:7px 16px;font-family:var(--mono);font-size:12px;opacity:0;transition:opacity .25s;pointer-events:none}
+  #aviso.ver{opacity:1}
+
+  @media print{
+    @page{size:1280px 720px;margin:0}
+    html,body{overflow:visible;height:auto;background:var(--bg);display:block}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #stage{position:static;zoom:1!important;height:auto}
+    .slide{display:flex!important;position:relative;width:1280px;height:720px;break-after:page}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    #prog,.tools,.fx,#tip,#ayuda,#aviso,.slot.fondo .ph{display:none!important}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo-em" viewBox="167 125 566 640"><g fill="#FAD903"><path id="logo-mitad" d="M410 135H605L527.5 290H410L332.5 445H410L332.5 600H177.5L255 445H177.5L255 290H332.5Z"/><use href="#logo-mitad" transform="rotate(180 450 445)"/></g></symbol>
+  <symbol id="i-enlace" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-chispa" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+  <symbol id="i-tendencia" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.01"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-meta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+</svg>
+<div id="stage">
+
+<!-- 1. PORTADA -->
+<section class="slide portada-slide">
+  <div class="slot fondo" data-label="Foto de la fachada de Key Institute" data-hint="Se usa de fondo en la portada"></div>
+  <div class="portada">
+    <div class="panelbox"><svg viewBox="0 0 590 490" role="img" aria-label="Panel solar">
+  <defs>
+    <linearGradient id="gcel" gradientUnits="userSpaceOnUse" x1="110" y1="150" x2="515" y2="372"><stop offset="0" stop-color="#2a4c94"/><stop offset=".55" stop-color="#173168"/><stop offset="1" stop-color="#0e1f47"/></linearGradient>
+    <linearGradient id="gbri" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="ghalo"><stop offset="0" stop-color="#FFDE00" stop-opacity=".55"/><stop offset="1" stop-color="#FFDE00" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gsombra"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <clipPath id="cpanel"><polygon points="110.0,150.0 455.0,120.0 515.0,318.0 70.0,372.0"/></clipPath>
+  </defs>
+  <ellipse cx="300" cy="448" rx="200" ry="22" fill="url(#gsombra)"/>
+  <path d="M286 300H314L318 440H282Z" fill="#3a3d45"/>
+  <path d="M300 300L384 436" stroke="#2c2f36" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="300" cy="442" rx="74" ry="9" fill="#26272c"/>
+  <polygon points="70.0,372.0 515.0,318.0 515.0,330.0 70.0,384.0" fill="#5a5f6b"/>
+  <polygon points="110.0,150.0 455.0,120.0 515.0,318.0 70.0,372.0" fill="#0a1531" stroke="#d3d7de" stroke-width="7" stroke-linejoin="round"/>
+  <g fill="url(#gcel)"><polygon points="122.7,157.8 172.6,153.4 167.8,201.4 114.8,206.6"/><polygon points="114.3,209.2 167.6,204.0 162.8,252.0 106.4,258.0"/><polygon points="106.0,260.6 162.6,254.6 157.8,302.6 98.1,309.3"/><polygon points="97.6,312.0 157.5,305.2 152.8,353.1 89.7,360.7"/><polygon points="176.8,153.0 226.7,148.6 225.4,195.8 172.3,200.9"/><polygon points="172.0,203.6 225.3,198.3 223.9,245.5 167.5,251.5"/><polygon points="167.3,254.1 223.9,248.0 222.5,295.2 162.8,302.0"/><polygon points="162.6,304.6 222.5,297.8 221.1,344.9 158.1,352.5"/><polygon points="230.9,148.2 280.8,143.8 282.9,190.1 229.8,195.3"/><polygon points="229.8,197.9 283.0,192.7 285.1,239.0 228.7,245.0"/><polygon points="228.6,247.5 285.2,241.5 287.3,287.8 227.5,294.6"/><polygon points="227.5,297.2 287.4,290.4 289.4,336.7 226.4,344.3"/><polygon points="285.0,143.4 334.9,139.0 340.4,184.5 287.3,189.7"/><polygon points="287.5,192.2 340.7,187.0 346.2,232.5 289.8,238.5"/><polygon points="289.9,241.0 346.5,235.0 352.0,280.5 292.3,287.3"/><polygon points="292.4,289.8 352.3,283.0 357.8,328.5 294.7,336.1"/><polygon points="339.1,138.6 389.0,134.2 397.9,178.9 344.9,184.1"/><polygon points="345.2,186.5 398.4,181.3 407.3,226.0 350.9,232.0"/><polygon points="351.3,234.5 407.8,228.4 416.7,273.1 357.0,279.9"/><polygon points="357.3,282.4 417.2,275.6 426.1,320.3 363.1,327.9"/><polygon points="393.2,133.8 443.1,129.4 455.5,173.3 402.4,178.5"/><polygon points="402.9,180.9 456.1,175.7 468.5,219.5 412.1,225.5"/><polygon points="412.6,227.9 469.1,221.9 481.5,265.8 421.7,272.6"/><polygon points="422.2,275.0 482.1,268.2 494.5,312.1 431.4,319.6"/></g>
+  <path d="M139.3 156.4L132.4 204.8M156.0 154.9L150.1 203.1M132.1 207.5L125.2 256.0M149.8 205.7L144.0 254.0M124.8 258.6L118.0 307.1M143.7 256.6L137.9 304.8M117.6 309.7L110.7 358.2M137.6 307.4L131.7 355.7M193.4 151.6L190.0 199.2M210.1 150.1L207.7 197.5M189.8 201.8L186.3 249.5M207.5 200.1L205.1 247.5M186.2 252.1L182.7 299.7M205.0 250.1L202.6 297.5M182.5 302.3L179.1 350.0M202.5 300.0L200.1 347.5M247.5 146.7L247.5 193.6M264.2 145.3L265.2 191.9M247.5 196.1L247.5 243.0M265.3 194.4L266.3 241.0M247.5 245.5L247.4 292.4M266.3 243.5L267.4 290.1M247.4 294.9L247.4 341.8M267.4 292.6L268.4 339.2M301.6 141.9L305.0 188.0M318.3 140.5L322.7 186.2M305.2 190.5L308.6 236.5M323.0 188.7L327.4 234.5M308.8 239.0L312.2 285.0M327.6 237.0L332.1 282.8M312.4 287.5L315.8 333.5M332.3 285.2L336.8 331.0M355.8 137.1L362.6 182.3M372.4 135.7L380.3 180.6M362.9 184.8L369.7 230.0M380.7 183.1L388.5 228.0M370.1 232.5L376.9 277.7M389.0 230.5L396.8 275.4M377.3 280.1L384.1 325.3M397.3 277.9L405.1 322.8M409.9 132.3L420.1 176.7M426.5 130.9L437.8 175.0M420.6 179.1L430.9 223.5M438.4 177.4L449.7 221.5M431.4 225.9L441.7 270.3M450.3 223.9L461.6 268.1M442.2 272.7L452.4 317.1M462.2 270.5L473.4 314.6" stroke="#8fb0ff" stroke-opacity=".28" stroke-width="1"/>
+  <g clip-path="url(#cpanel)"><g transform="skewX(-22)"><rect class="brillo" x="0" y="80" width="120" height="330" fill="url(#gbri)"/></g></g>
+  <circle class="halo" cx="508" cy="56" r="78" fill="url(#ghalo)"/>
+  <g class="rayos" stroke="#FFDE00" stroke-width="3.5" stroke-linecap="round"><path d="M548.0 56.0L562.0 56.0"/><path d="M542.6 76.0L554.8 83.0"/><path d="M528.0 90.6L535.0 102.8"/><path d="M508.0 96.0L508.0 110.0"/><path d="M488.0 90.6L481.0 102.8"/><path d="M473.4 76.0L461.2 83.0"/><path d="M468.0 56.0L454.0 56.0"/><path d="M473.4 36.0L461.2 29.0"/><path d="M488.0 21.4L481.0 9.2"/><path d="M508.0 16.0L508.0 2.0"/><path d="M528.0 21.4L535.0 9.2"/><path d="M542.6 36.0L554.8 29.0"/></g>
+  <circle cx="508" cy="56" r="27" fill="#FFDE00"/>
+  <g stroke="#FFDE00" stroke-width="2" stroke-opacity=".7" fill="none"><path class="marcha" d="M470 90L392 150"/><path class="marcha" d="M486 104L446 160"/></g>
+</svg></div>
+    <div class="marca-txt">
+      <div class="titulo"><svg viewBox="0 0 566 640" aria-label="Logo Sunny.EM"><use href="#logo-em"/></svg><h1>Sunny<span class="y">.EM</span></h1></div>
+      <p class="sub">Monitoreo y mantenimiento predictivo de un panel solar</p>
+      <div class="raya"></div>
+      <small class="lbl">Integrantes</small>
+      <div class="equipo"><span>Emiliano Romero</span><span>Mauricio Chávez</span></div>
+      <div class="datos">
+        <div><small class="lbl" style="margin:0">Materia</small><span>Semiconductores</span></div>
+        <div><small class="lbl" style="margin:0">Docente</small><span>Karen Pimentel</span></div>
+        <div><small class="lbl" style="margin:0">Universidad</small><span>Key Institute</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. EN QUÉ CONSISTE -->
+<section class="slide">
+  <div class="kicker">El proyecto</div>
+  <h2>¿En qué consiste Sunny.EM?</h2>
+  <div class="body">
+    <div class="cols c3 fill" style="flex:1.2">
+      <div class="card"><svg class="ico"><use href="#i-alerta"/></svg><h3 class="y">Problema</h3><p>La suciedad, las sombras o una mala conexión reducen lo que entrega un panel solar. Sin mediciones continuas es difícil notarlo.</p></div>
+      <div class="card"><svg class="ico"><use href="#i-chip"/></svg><h3 class="y">Solución</h3><p>Una PCB propia con Arduino Nano mide el panel y su entorno, y envía los datos por Bluetooth LE a la nube.</p></div>
+      <div class="card"><svg class="ico"><use href="#i-meta"/></svg><h3 class="y">Objetivo</h3><p>Ver el panel en tiempo real y clasificar su condición con un modelo de IA para orientar el mantenimiento.</p></div>
+    </div>
+    <div class="cols c4 fill" style="margin-top:22px;flex:.8">
+      <div class="card stat"><b><span data-count="2">2</span> s</b><span>de pausa entre lecturas</span></div>
+      <div class="card stat"><b><span data-count="5">5</span></b><span>magnitudes medidas: voltaje, luz, 2 temperaturas y humedad</span></div>
+      <div class="card stat"><b><span data-count="8977">8 977</span></b><span>lecturas usadas como punto de partida del modelo</span></div>
+      <div class="card stat"><b><span data-count="4">4</span></b><span>condiciones que distingue el modelo</span></div>
+    </div>
+    <div class="note">La corriente no se mide: se calcula con la ley de Ohm sobre la carga, <code>I = V / 40 Ω</code>.</div>
+  </div>
+</section>
+
+<!-- 3. DIAGRAMA DEL SISTEMA -->
+<section class="slide">
+  <div class="kicker">Arquitectura</div>
+  <h2>¿Cómo funciona el sistema?</h2>
+  <div class="body">
+    <svg class="diagram" viewBox="0 0 1160 500" role="img" aria-label="Flujo de datos desde el panel solar hasta el dashboard">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FFDE00"/></marker></defs>
+      <g class="nodo" style="--d:.2s" text-anchor="middle">
+        <rect x="2" y="15" width="230" height="175" rx="14" fill="#121215" stroke="#3f3f46" stroke-width="1.5"/>
+        <svg x="96" y="29" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#FFDE00" stroke-width="1.8" stroke-linecap="round"><use href="#i-sol"/></svg>
+        <text x="117" y="104" fill="#f4f4f5" font-size="20" font-weight="700">Panel + sensores</text>
+        <text x="117" y="134" fill="#a1a1aa" font-size="15">Voltaje · Luz</text><text x="117" y="156" fill="#a1a1aa" font-size="15">DS18B20 · DHT11</text>
+      </g>
+      <g class="nodo" style="--d:.35s" text-anchor="middle">
+        <rect x="312" y="15" width="230" height="175" rx="14" fill="#121215" stroke="#3f3f46" stroke-width="1.5"/>
+        <image data-logo="arduino" x="406" y="29" width="42" height="42"/>
+        <text x="427" y="104" fill="#f4f4f5" font-size="20" font-weight="700">Arduino Nano</text>
+        <text x="427" y="134" fill="#a1a1aa" font-size="15">PCB propia</text><text x="427" y="156" fill="#a1a1aa" font-size="15">Lee y arma la línea DATA</text>
+      </g>
+      <g class="nodo" style="--d:.5s" text-anchor="middle">
+        <rect x="622" y="15" width="190" height="175" rx="14" fill="#121215" stroke="#3f3f46" stroke-width="1.5"/>
+        <image data-logo="bluetooth" x="696" y="29" width="42" height="42"/>
+        <text x="717" y="104" fill="#f4f4f5" font-size="20" font-weight="700">Módulo BLE</text>
+        <text x="717" y="134" fill="#a1a1aa" font-size="15">Placa tipo ZS-040</text><text x="717" y="156" fill="#a1a1aa" font-size="15">UART a 9600 baudios</text>
+      </g>
+      <g class="nodo" style="--d:.65s" text-anchor="middle">
+        <rect x="922" y="15" width="236" height="175" rx="14" fill="#121215" stroke="#3f3f46" stroke-width="1.5"/>
+        <image data-logo="android" x="990" y="29" width="42" height="42"/><image data-logo="googlechrome" x="1048" y="29" width="42" height="42"/>
+        <text x="1040" y="104" fill="#f4f4f5" font-size="20" font-weight="700">Android + Chrome</text>
+        <text x="1040" y="134" fill="#a1a1aa" font-size="15">relay.html</text><text x="1040" y="156" fill="#a1a1aa" font-size="15">Web Bluetooth: une trozos</text><text x="1040" y="176" fill="#a1a1aa" font-size="15">y valida cada línea</text>
+      </g>
+      <g class="nodo" style="--d:.8s" text-anchor="middle">
+        <rect x="922" y="285" width="236" height="175" rx="14" fill="#121215" stroke="#FFDE00" stroke-width="1.5"/>
+        <image data-logo="firebase" x="1019" y="299" width="42" height="42"/>
+        <text x="1040" y="374" fill="#FFDE00" font-size="20" font-weight="700">Firebase</text>
+        <text x="1040" y="402" fill="#a1a1aa" font-size="15">Realtime Database</text><text x="1040" y="424" fill="#a1a1aa" font-size="15">/lecturas</text><text x="1040" y="446" fill="#a1a1aa" font-size="15">hora puesta por el servidor</text>
+      </g>
+      <g class="nodo" style="--d:.95s" text-anchor="middle">
+        <rect x="502" y="285" width="290" height="175" rx="14" fill="#121215" stroke="#3f3f46" stroke-width="1.5"/>
+        <image data-logo="vercel" data-color="white" x="626" y="299" width="42" height="42"/>
+        <text x="647" y="374" fill="#f4f4f5" font-size="20" font-weight="700">Dashboard web</text>
+        <text x="647" y="402" fill="#a1a1aa" font-size="15">index.html</text><text x="647" y="424" fill="#a1a1aa" font-size="15">Tarjetas, gráficas</text><text x="647" y="446" fill="#a1a1aa" font-size="15">y diagnóstico</text>
+      </g>
+      <g class="nodo" style="--d:1.1s" text-anchor="middle">
+        <rect x="82" y="285" width="300" height="175" rx="14" fill="#121215" stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <image data-logo="javascript" x="211" y="299" width="42" height="42"/>
+        <text x="232" y="374" fill="#f4f4f5" font-size="20" font-weight="700">Modelo XGBoost</text>
+        <text x="232" y="402" fill="#a1a1aa" font-size="15">Corre dentro del navegador</text><text x="232" y="424" fill="#a1a1aa" font-size="15">Ventana de 15 lecturas (30 s)</text><text x="232" y="446" fill="#a1a1aa" font-size="15">modelo.js + modelo_web.json</text>
+      </g>
+      <g stroke="#FFDE00" stroke-width="2.5" fill="none" marker-end="url(#ar)">
+        <path class="marcha" d="M236 100H306"/><path class="marcha" d="M546 100H616"/><path class="marcha" d="M816 100H916"/>
+        <path class="marcha" d="M1040 194V279"/><path class="marcha" d="M918 372H798"/><path class="marcha" d="M498 372H388"/>
+      </g>
+      <g class="fx" fill="#fff">
+        <circle r="5"><animateMotion dur="1.4s" repeatCount="indefinite" path="M236 100H306"/></circle>
+        <circle r="5"><animateMotion dur="1.4s" begin=".2s" repeatCount="indefinite" path="M546 100H616"/></circle>
+        <circle r="5"><animateMotion dur="1.4s" begin=".4s" repeatCount="indefinite" path="M816 100H916"/></circle>
+        <circle r="5"><animateMotion dur="1.4s" begin=".6s" repeatCount="indefinite" path="M1040 194V279"/></circle>
+        <circle r="5"><animateMotion dur="1.4s" begin=".8s" repeatCount="indefinite" path="M918 372H798"/></circle>
+        <circle r="5"><animateMotion dur="1.4s" begin="1s" repeatCount="indefinite" path="M498 372H388"/></circle>
+      </g>
+      <g text-anchor="middle" fill="#FFDE00" font-size="13" font-family="Consolas,monospace">
+        <text x="271" y="88">señales</text><text x="581" y="88">serial</text><text x="866" y="88">Bluetooth LE</text>
+        <text x="1022" y="242" text-anchor="end">Internet · HTTPS POST</text>
+        <text x="858" y="358">GET cada 2 s</text><text x="443" y="358">últimas 15</text>
+      </g>
+      <text x="580" y="492" text-anchor="middle" fill="#a1a1aa" font-size="15">relay.html y el dashboard están publicados en Vercel; los datos viajan directo entre el navegador y Firebase.</text>
+    </svg>
+  </div>
+</section>
+
+<!-- 4. TECNOLOGÍAS -->
+<section class="slide">
+  <div class="kicker">Herramientas</div>
+  <h2>Tecnologías del proyecto</h2>
+  <div class="body">
+    <div class="tec">
+      <div class="card"><div class="marca"><img data-logo="arduino" alt=""></div><b>Arduino</b><small>Nano y sketch</small></div>
+      <div class="card"><div class="marca"><img data-logo="cplusplus" data-color="5ea2e0" alt=""></div><b>C++</b><small>Firmware</small></div>
+      <div class="card"><div class="marca"><img data-logo="bluetooth" alt=""></div><b>Bluetooth LE</b><small>Enlace inalámbrico</small></div>
+      <div class="card"><div class="marca"><img data-logo="android" alt=""></div><b>Android</b><small>Teléfono puente</small></div>
+      <div class="card"><div class="marca"><img data-logo="googlechrome" alt=""></div><b>Chrome</b><small>Web Bluetooth</small></div>
+      <div class="card"><div class="marca"><img data-logo="html5" alt=""></div><b>HTML5</b><small>Relay y dashboard</small></div>
+      <div class="card"><div class="marca"><img data-logo="javascript" alt=""></div><b>JavaScript</b><small>Lógica web y modelo</small></div>
+      <div class="card"><div class="marca"><img data-logo="tailwindcss" alt=""></div><b>Tailwind CSS</b><small>Diseño del dashboard</small></div>
+      <div class="card"><div class="marca"><img data-logo="firebase" alt=""></div><b>Firebase</b><small>Base de datos en la nube</small></div>
+      <div class="card"><div class="marca"><img data-logo="vercel" data-color="white" alt=""></div><b>Vercel</b><small>Publicación web</small></div>
+      <div class="card"><div class="marca"><img data-logo="python" alt=""></div><b>Python</b><small>Datos y entrenamiento</small></div>
+      <div class="card"><div class="marca"><img data-logo="pandas" data-color="white" alt=""></div><b>pandas</b><small>Limpieza de datos</small></div>
+      <div class="card"><div class="marca"><img data-logo="scikitlearn" alt=""></div><b>scikit-learn</b><small>Evaluación</small></div>
+      <div class="card"><div class="marca"><em>XGB</em></div><b>XGBoost</b><small>Clasificador</small></div>
+      <div class="card"><div class="marca"><em class="rojo">SW</em></div><b>SolidWorks</b><small>Diseño CAD</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. DIAGRAMA DE CONEXIONES -->
+<section class="slide">
+  <div class="kicker">Hardware</div>
+  <h2>Diagrama de bloques del circuito</h2>
+  <div class="body">
+    <svg class="diagram" viewBox="0 0 1160 500" role="img" aria-label="Conexiones de los sensores y módulos a los pines del Arduino Nano">
+      <g fill="#121215" stroke="#3f3f46" stroke-width="1.5">
+        <rect x="40" y="25" width="300" height="80" rx="12"/><rect x="40" y="135" width="300" height="80" rx="12"/>
+        <rect x="40" y="245" width="300" height="80" rx="12"/><rect x="40" y="355" width="300" height="80" rx="12"/>
+        <rect x="820" y="80" width="300" height="90" rx="12"/>
+        <rect x="820" y="270" width="300" height="90" rx="12" stroke-dasharray="6 5"/>
+        <rect x="460" y="10" width="240" height="440" rx="16" stroke="#FFDE00" stroke-width="2"/>
+      </g>
+      <g stroke="#FFDE00" stroke-width="2.5" fill="none">
+        <path d="M340 65H460"/><path d="M340 175H460"/><path d="M340 285H460"/><path d="M340 395H460"/>
+        <path d="M700 125H820"/><path d="M700 315H820" stroke="#71717a" stroke-dasharray="6 5"/>
+      </g>
+      <g class="fx" fill="#fff">
+        <circle r="5"><animateMotion dur="1.6s" repeatCount="indefinite" path="M340 65H460"/></circle>
+        <circle r="5"><animateMotion dur="1.6s" begin=".4s" repeatCount="indefinite" path="M340 175H460"/></circle>
+        <circle r="5"><animateMotion dur="1.6s" begin=".8s" repeatCount="indefinite" path="M340 285H460"/></circle>
+        <circle r="5"><animateMotion dur="1.6s" begin="1.2s" repeatCount="indefinite" path="M340 395H460"/></circle>
+        <circle r="5"><animateMotion dur="1.6s" repeatCount="indefinite" path="M700 125H820"/></circle>
+      </g>
+      <g fill="#f4f4f5" font-size="19" font-weight="700" text-anchor="middle">
+        <text x="190" y="58">Panel solar + carga 40 Ω</text><text x="190" y="168">Fototransistor</text>
+        <text x="190" y="278">DHT11</text><text x="190" y="388">DS18B20</text>
+        <text x="970" y="118">Módulo Bluetooth LE</text><text x="970" y="308">Lector microSD</text>
+        <text x="580" y="222" font-size="26">Arduino Nano</text>
+      </g>
+      <g fill="#a1a1aa" font-size="15" text-anchor="middle">
+        <text x="190" y="85">Voltaje sobre la carga</text><text x="190" y="195">Luz: lectura cruda 0–1023</text>
+        <text x="190" y="305">Humedad y temperatura</text><text x="190" y="415">Temperatura (OneWire)</text>
+        <text x="970" y="145">9600 baudios</text><text x="970" y="335">Cableado, aún sin usar</text>
+        <text x="580" y="250">ATmega328P</text><text x="580" y="480">Alimentación: USB o powerbank</text>
+      </g>
+      <g fill="#FFDE00" font-size="17" font-weight="700" font-family="Consolas,monospace">
+        <text x="474" y="71">A1</text><text x="474" y="181">A0</text><text x="474" y="291">D3</text><text x="474" y="401">D5</text>
+        <text x="686" y="131" text-anchor="end">D0 / D1</text><text x="686" y="312" text-anchor="end">D4 CS</text><text x="686" y="338" text-anchor="end">D11–D13</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- 6. ESQUEMÁTICO -->
+<section class="slide">
+  <div class="kicker">Diseño electrónico</div>
+  <h2>Diagrama esquemático</h2>
+  <div class="body"><div class="slotwrap"><div class="slot" data-label="Esquemático" data-hint="Exportalo como PNG, JPG o SVG"></div></div></div>
+</section>
+
+<!-- 7. PCB 2D -->
+<section class="slide">
+  <div class="kicker">Diseño de la placa</div>
+  <h2>PCB en 2D: ruteo de pistas</h2>
+  <div class="body"><div class="slotwrap"><div class="slot" data-label="PCB 2D" data-hint="Vista de pistas y huellas"></div></div></div>
+</section>
+
+<!-- 8. PCB 3D -->
+<section class="slide">
+  <div class="kicker">Diseño de la placa</div>
+  <h2>PCB en 3D</h2>
+  <div class="body"><div class="slotwrap"><div class="slot" data-label="PCB 3D" data-hint="Render del visor 3D"></div></div></div>
+</section>
+
+<!-- 9. COMPARATIVA PCB -->
+<section class="slide">
+  <div class="kicker">Comparativa</div>
+  <h2>PCB: diseño vs. placa real</h2>
+  <div class="body">
+    <div class="cols c2 duelo" style="flex:1;min-height:0;grid-template-rows:minmax(0,1fr)"><span class="vs">VS</span>
+      <div class="slotwrap"><div class="slot" data-label="Render 3D" data-hint="Desde el mismo ángulo que la foto"></div><div class="cap">Diseño (3D)</div></div>
+      <div class="slotwrap"><div class="slot" data-label="Foto de la placa real" data-hint="Fondo liso y buena luz"></div><div class="cap">Placa fabricada</div></div>
+    </div>
+    <div class="note"><b class="y">Observaciones:</b> <span contenteditable="true">escribí aquí las coincidencias, ajustes o cambios respecto al diseño.</span></div>
+  </div>
+</section>
+
+<!-- 10. CAD -->
+<section class="slide">
+  <div class="kicker">Diseño mecánico</div>
+  <h2>CAD en SolidWorks</h2>
+  <span class="chip"><i class="sw">SW</i>SolidWorks</span>
+  <div class="body">
+    <div class="cols" style="flex:1;min-height:0;grid-template-columns:2fr 1fr;grid-template-rows:minmax(0,1fr)">
+      <div class="slotwrap"><div class="slot" data-label="Vista isométrica" data-hint="Ensamble completo"></div><div class="cap">Isométrica</div></div>
+      <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:14px;min-height:0">
+        <div class="slotwrap"><div class="slot" data-label="Vista 2" data-hint="Frontal o explosionada"></div><div class="cap" contenteditable="true">Vista frontal</div></div>
+        <div class="slotwrap"><div class="slot" data-label="Vista 3" data-hint="Lateral, superior o planos"></div><div class="cap" contenteditable="true">Vista lateral</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. COMPARATIVA CAD -->
+<section class="slide">
+  <div class="kicker">Comparativa</div>
+  <h2>CAD vs. prototipo real</h2>
+  <div class="body">
+    <div class="cols c2 duelo" style="flex:1;min-height:0;grid-template-rows:minmax(0,1fr)"><span class="vs">VS</span>
+      <div class="slotwrap"><div class="slot" data-label="CAD en SolidWorks" data-hint="Desde el mismo ángulo que la foto"></div><div class="cap">Modelo CAD</div></div>
+      <div class="slotwrap"><div class="slot" data-label="Foto del CAD real" data-hint="La pieza o estructura ya construida"></div><div class="cap">Construcción real</div></div>
+    </div>
+    <div class="note"><b class="y">Observaciones:</b> <span contenteditable="true">escribí aquí el material, el método de fabricación y los cambios respecto al modelo.</span></div>
+  </div>
+</section>
+
+<!-- 12. FIRMWARE -->
+<section class="slide">
+  <div class="kicker">Firmware</div>
+  <h2>¿Qué envía el Arduino Nano?</h2>
+  <div class="body">
+    <pre style="font-size:21px">DATA,volt,mA,luz,tempDS18B20,humedad,tempDHT11
+<span class="y">DATA,4.300,108.50,912,25.94,69.0,25.8</span></pre>
+    <div class="cols c3" style="margin-top:20px">
+      <div class="card"><h3 class="y">1. Medir</h3><p>Lee A0 y A1, el DS18B20 y el DHT11. Convierte el ADC a voltaje y calcula la corriente.</p></div>
+      <div class="card"><h3 class="y">2. Enviar</h3><p>Escribe una línea de texto por el puerto serial a 9600 baudios, con unos 2 s de pausa entre lecturas.</p></div>
+      <div class="card"><h3 class="y">3. Avisar fallos</h3><p>Si el DS18B20 o el DHT11 fallan, envía <code>-999.0</code> para no confundirlo con un dato real.</p></div>
+    </div>
+    <div class="card ble" style="display:flex;flex-direction:column;justify-content:center">
+      <div class="titg"><h3>Cómo viaja por Bluetooth LE</h3><span>Ejemplo con trozos de 20 bytes</span></div>
+      <div class="ble-fila">
+        <div class="trozo" style="--d:.5s"><small>Trozo 1 · 20 bytes</small><code>DATA,4.300,108.50,91</code></div>
+        <div class="trozo" style="--d:.75s"><small>Trozo 2 · 19 bytes con <span style="text-transform:none">\r\n</span></small><code>2,25.94,69.0,25.8↵</code></div>
+        <svg class="flecha" viewBox="0 0 54 20" aria-hidden="true"><path class="marcha" d="M2 10H44" stroke="#FFDE00" stroke-width="2.5" fill="none"/><path d="M42 3l9 7-9 7z" fill="#FFDE00"/></svg>
+        <div class="trozo ok" style="--d:1.05s"><small>relay.html une y valida</small><code>DATA,4.300,108.50,912,25.94,69.0,25.8 ✓</code></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. DATOS REALES -->
+<section class="slide">
+  <div class="kicker">Lecturas propias</div>
+  <h2>Datos reales del 20/11</h2>
+  <div class="body">
+    <div class="card" style="flex:1.25;min-height:0;display:flex;flex-direction:column;padding:14px 20px">
+      <div class="titg"><h3>Voltaje del panel (V)</h3><span>Promedio por minuto · pasá el cursor para ver valores</span></div>
+      <div class="grafica" id="g-volt"></div>
+    </div>
+    <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 20px;margin-top:14px">
+      <div class="titg"><h3>Luz (lectura del fototransistor, 0–1023)</h3><span>Escala ampliada</span></div>
+      <div class="grafica" id="g-luz"></div>
+    </div>
+    <p class="mut" style="font-size:13px;margin-top:10px">6 899 lecturas después de filtrar (se excluyen voltajes menores a 3.5 V o mayores a 4.99 V). Los cortes son minutos sin lecturas válidas. Los ejes verticales no empiezan en cero.</p>
+  </div>
+</section>
+
+<!-- 14. RELAY + FIREBASE -->
+<section class="slide">
+  <div class="kicker">Comunicación y nube</div>
+  <h2>Del teléfono a Firebase</h2>
+  <div class="body">
+    <div class="cols c2 fill">
+      <div class="card arriba">
+        <div class="logos-mini"><img data-logo="googlechrome" alt="Chrome"><img data-logo="android" alt="Android"><img data-logo="bluetooth" alt="Bluetooth"></div>
+        <h3 class="y">Relay (relay.html)</h3>
+        <ul class="holgada">
+          <li>Página web: no requiere instalar una app</li>
+          <li>Se conecta con Web Bluetooth desde Chrome</li>
+          <li>Valida <code>DATA</code> + sus valores numéricos</li>
+          <li>Publica cada lectura en Firebase</li>
+          <li>Intenta reconectar y mantiene la pantalla encendida</li>
+          <li>Funciona en Android o escritorio, no en iPhone</li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column">
+          <div class="titg"><h3 style="display:flex;align-items:center;gap:10px"><img data-logo="firebase" alt="" style="width:24px;height:24px">Realtime Database</h3><span>Un registro de ejemplo</span></div>
+          <pre class="json">/lecturas/&lt;llave automática&gt;
+{
+  "volt": 3.925,     // V
+  "ma":   98.12,     // mA (calculada)
+  "luz":  859,       // ADC 0–1023
+  "tds":  27.31,     // °C DS18B20
+  "hum":  73,        // % DHT11
+  "tdht": 29,        // °C DHT11
+  "ts":   1794436996173  // ms (servidor)
+}</pre>
+        </div>
+        <div class="note"><b class="y">Reglas:</b> lectura pública y solo se pueden agregar datos; desde el cliente no se editan ni se borran. Es para demostración: no hay autenticación.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15. DASHBOARD -->
+<section class="slide">
+  <div class="kicker">Visualización</div>
+  <h2>Dashboard Sunny.EM</h2>
+  <div class="body">
+    <div class="cols" style="flex:1;min-height:0;grid-template-columns:1fr 2.4fr;grid-template-rows:minmax(0,1fr)">
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
+        <ul class="holgada">
+          <li>Voltaje, corriente y potencia</li>
+          <li>Irradiancia <b>estimada</b> a partir del fototransistor</li>
+          <li>Temperatura y humedad</li>
+          <li>Gráficas en el tiempo</li>
+          <li>Diagnóstico predictivo</li>
+          <li>Modo en vivo y modo simulación</li>
+        </ul>
+        <p class="mono" style="margin-top:20px;font-size:14px;color:var(--y)">semis-zeta.vercel.app/<br>?modo=firebase</p>
+      </div>
+      <div class="slotwrap"><div class="slot" data-label="Captura del dashboard" data-hint="Win + Shift + S con datos en vivo"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16. PIPELINE ML -->
+<section class="slide">
+  <div class="kicker">Mantenimiento predictivo</div>
+  <h2>¿Cómo se entrenó el modelo?</h2>
+  <span class="chip"><img data-logo="python" alt="" style="width:26px;height:26px">Python + XGBoost</span>
+  <div class="body">
+    <div class="cols c4">
+      <div class="card"><h3 class="y">1. Limpieza</h3><p style="font-size:16px">Se quitan 2 pruebas manuales y 646 lecturas con voltaje fuera de 3.5–4.99 V.</p></div>
+      <div class="card"><h3 class="y">2. Ventanas</h3><p style="font-size:16px">Grupos de 15 lecturas (30 s). De cada uno salen 13 variables.</p></div>
+      <div class="card"><h3 class="y">3. Fallas simuladas</h3><p style="font-size:16px">Efectos medidos en otros paneles (Medellín y TECNALIA) se trasladan al voltaje propio.</p></div>
+      <div class="card"><h3 class="y">4. XGBoost</h3><p style="font-size:16px">Se entrena, se exporta a JSON y corre en el navegador.</p></div>
+    </div>
+    <div class="embudo">
+      <div class="barra"><span>Lecturas totales</span><div class="pista"><div class="v"><i style="--w:100"></i>8 977</div></div></div>
+      <div class="barra"><span>Lecturas usadas</span><div class="pista"><div class="v"><i style="--w:92.8"></i>8 329</div></div></div>
+    </div>
+    <p class="mut" style="font-size:14px;margin:8px 0 12px 182px">→ 448 ventanas "normales"</p>
+    <table>
+      <tr><th>Condición</th><th>Origen de los datos</th><th>Acción sugerida</th></tr>
+      <tr><td>Normal</td><td>Lecturas propias</td><td>Ninguna</td></tr>
+      <tr><td>Pérdida óptica</td><td>Simulada: suciedad y módulo amarillento</td><td>Limpiar; si sigue, inspeccionar</td></tr>
+      <tr><td>Sombra parcial</td><td>Simulada: sombra</td><td>Quitar la obstrucción</td></tr>
+      <tr><td>Resistencia en serie</td><td>Simulada: corrosión y resistencias añadidas</td><td>Revisar celdas y conexiones</td></tr>
+    </table>
+    <p class="mut" style="font-size:14px;margin-top:10px">El modelo clasifica la condición actual; <b>no predice la fecha</b> de una falla. El dashboard muestra pérdida óptica y resistencia en serie como "Requiere inspección".</p>
+  </div>
+</section>
+
+<!-- 17. RESULTADOS -->
+<section class="slide">
+  <div class="kicker">Evaluación con fallas simuladas</div>
+  <h2>Resultados del modelo</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:1fr 1.15fr;flex:1;align-items:center">
+      <div>
+        <div class="cols c2" style="gap:14px">
+          <div class="card stat"><b>77.3 %</b><span>exactitud, 4 clases</span></div>
+          <div class="card stat"><b>91.7 %</b><span>exactitud uniendo las 2 clases de inspección*</span></div>
+          <div class="card stat"><b>0.770</b><span>F1 macro, 4 clases</span></div>
+          <div class="card stat"><b>17.0 %</b><span>falsas alarmas</span></div>
+        </div>
+        <p style="margin-top:16px;font-size:16px">Usando solo el voltaje medio: 72.9 % de exactitud.</p>
+        <p class="mut" style="margin-top:8px;font-size:13px">Prueba con bloques de 5 min y paneles de Medellín no vistos. Los efectos de TECNALIA sí aparecen en entrenamiento y prueba, por lo que el resultado es optimista.<br>*Unión decidida después de ver que esas dos clases se confunden.</p>
+      </div>
+      <div>
+        <table class="cm">
+          <tr><th></th><th>Normal</th><th>P. óptica</th><th>Sombra</th><th>R. serie</th></tr>
+          <tr><td class="lab">Normal</td><td style="background:#FFDE00d4;color:#000"><b>83%</b></td><td style="background:#FFDE0026">13%</td><td>0%</td><td style="background:#FFDE0012">4%</td></tr>
+          <tr><td class="lab">P. óptica</td><td style="background:#FFDE0026">13%</td><td style="background:#FFDE0080">50%</td><td>0%</td><td style="background:#FFDE005c">36%</td></tr>
+          <tr><td class="lab">Sombra</td><td>0%</td><td>0%</td><td style="background:#FFDE00;color:#000"><b>100%</b></td><td>0%</td></tr>
+          <tr><td class="lab">R. serie</td><td style="background:#FFDE000d">2%</td><td style="background:#FFDE003a">22%</td><td>0%</td><td style="background:#FFDE00c2;color:#000"><b>76%</b></td></tr>
+        </table>
+        <p class="mut" style="text-align:center;font-size:13px;margin-top:6px">Filas: clase simulada · Columnas: predicción</p>
+      </div>
+    </div>
+    <div class="note">Al dejar un día completo fuera, la exactitud baja a <b class="y">49–58 %</b>: el modelo todavía <b>no generaliza</b> a días con otra luz. Es una prueba de concepto.</div>
+  </div>
+</section>
+
+<!-- 18. COMPARACIÓN -->
+<section class="slide">
+  <div class="kicker">Evaluación con fallas simuladas</div>
+  <h2>¿Qué aporta el modelo?</h2>
+  <div class="body">
+    <div class="cols c2 fill" style="gap:18px">
+      <div class="card graf">
+        <div class="titg"><h3>Exactitud (%)</h3><span>4 clases</span></div>
+        <div class="leyenda"><span><i style="background:var(--y)"></i>XGBoost</span><span><i style="background:#71717a"></i>Solo voltaje medio</span></div>
+        <div class="barras">
+        <div class="barra"><span>Bloques de 5 min</span><div class="pista"><div class="v"><i style="--w:77.3"></i>77.3</div><div class="v base"><i style="--w:72.9"></i>72.9</div></div></div>
+        <div class="barra"><span>Día 11/11 fuera</span><div class="pista"><div class="v"><i style="--w:49.4"></i>49.4</div><div class="v base"><i style="--w:53.3"></i>53.3</div></div></div>
+        <div class="barra"><span>Día 18/11 fuera</span><div class="pista"><div class="v"><i style="--w:50.5"></i>50.5</div><div class="v base"><i style="--w:55.4"></i>55.4</div></div></div>
+        <div class="barra"><span>Día 20/11 fuera</span><div class="pista"><div class="v"><i style="--w:57.5"></i>57.5</div><div class="v base"><i style="--w:61.6"></i>61.6</div></div></div>
+        </div>
+      </div>
+      <div class="card graf">
+        <div class="titg"><h3>Importancia de variables (%)</h3><span>6 principales de 13</span></div>
+        <div class="barras">
+          <div class="barra"><span>Voltaje medio</span><div class="pista"><div class="v"><i style="--w:39.1"></i>39.1</div></div></div>
+          <div class="barra"><span>Voltaje máximo</span><div class="pista"><div class="v"><i style="--w:17.0"></i>17.0</div></div></div>
+          <div class="barra"><span>Voltaje mínimo</span><div class="pista"><div class="v"><i style="--w:13.6"></i>13.6</div></div></div>
+          <div class="barra"><span>Temperatura DHT11</span><div class="pista"><div class="v"><i style="--w:6.5"></i>6.5</div></div></div>
+          <div class="barra"><span>Luz media</span><div class="pista"><div class="v"><i style="--w:6.2"></i>6.2</div></div></div>
+          <div class="barra"><span>Voltaje / luz</span><div class="pista"><div class="v"><i style="--w:5.6"></i>5.6</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="note">XGBoost supera al modelo simple en la prueba por bloques, pero <b>queda por debajo en los tres casos con un día completo fuera</b>. Hacen falta más días de datos.</div>
+  </div>
+</section>
+
+<!-- 19. LIMITACIONES Y SIGUIENTES PASOS -->
+<section class="slide">
+  <div class="kicker">Alcance</div>
+  <h2>Limitaciones y trabajo futuro</h2>
+  <div class="body">
+    <div class="cols c2 fill">
+      <div class="card arriba">
+        <h3 class="y">Limitaciones actuales</h3>
+        <ul class="holgada">
+          <li>Todas las fallas del entrenamiento son simuladas</li>
+          <li>La sombra simulada es severa; no cubre sombras leves</li>
+          <li>El fototransistor no está calibrado</li>
+          <li>La corriente se calcula, no se mide</li>
+          <li>El DHT11 tiene baja precisión</li>
+          <li>Con el voltaje al tope (5 V) no se puede clasificar</li>
+          <li>El relay necesita el teléfono con la pantalla encendida</li>
+        </ul>
+      </div>
+      <div class="card hl arriba">
+        <h3 class="y">Siguientes pasos</h3>
+        <ul class="holgada num">
+          <li>Medir varios días normales con distinta luz</li>
+          <li>Usar una referencia de luz que no se sature y sea consistente</li>
+          <li>Provocar sombra, suciedad y resistencia en serie en el panel propio</li>
+          <li>Reentrenar y validar el modelo con esos datos reales</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20. CONCLUSIONES -->
+<section class="slide">
+  <div class="kicker">Cierre</div>
+  <h2>Conclusiones</h2>
+  <div class="body">
+    <div class="cols c3">
+      <div class="card concl"><span class="num">01</span><div><svg class="ico"><use href="#i-enlace"/></svg><h3>Cadena completa</h3><p>Los datos llegan del sensor al dashboard en vivo, sin pasos manuales.</p></div></div>
+      <div class="card concl"><span class="num">02</span><div><svg class="ico"><use href="#i-chispa"/></svg><h3>IA sin servidor propio</h3><p>El modelo XGBoost se ejecuta en el navegador a partir de las últimas lecturas guardadas.</p></div></div>
+      <div class="card concl"><span class="num">03</span><div><svg class="ico"><use href="#i-tendencia"/></svg><h3>Base para mejorar</h3><p>Los resultados son una prueba de concepto; falta validar con fallas reales en el panel propio.</p></div></div>
+    </div>
+    <div class="cadena" aria-label="Recorrido de los datos">
+      <span><img data-logo="arduino" alt="">PCB</span><i></i>
+      <span><img data-logo="bluetooth" alt="">Bluetooth LE</span><i></i>
+      <span><img data-logo="android" alt="">Teléfono</span><i></i>
+      <span><img data-logo="firebase" alt="">Firebase</span><i></i>
+      <span><img data-logo="vercel" data-color="white" alt="">Dashboard</span>
+    </div>
+  </div>
+</section>
+
+<!-- 21. PREGUNTAS -->
+<section class="slide center">
+  <div class="orbitas" aria-hidden="true"><i></i><i></i><i></i></div>
+  <svg class="logo" viewBox="0 0 566 640" aria-label="Logo Sunny.EM"><use href="#logo-em"/></svg>
+  <h1>¿Preguntas?</h1>
+  <p style="font-size:22px;margin-top:14px">Gracias por su atención</p>
+  <p class="mono y" style="margin-top:26px">semis-zeta.vercel.app</p>
+  <div class="fila"><img data-logo="arduino" alt="Arduino"><img data-logo="bluetooth" alt="Bluetooth"><img data-logo="firebase" alt="Firebase"><img data-logo="vercel" data-color="white" alt="Vercel"><img data-logo="python" alt="Python"></div>
+  <p class="mut" style="margin-top:30px;font-size:12px;max-width:900px">Datos externos (CC BY 4.0): Restrepo-Cuestas et al., Experimental data for Mismatching Faults of Photovoltaic Modules, v2, doi:10.17632/xjs42j8dtf.2 · TECNALIA y Universidad de Liubliana, A photovoltaic performance dataset for the benchmarking of failure detection and diagnosis algorithms, doi:10.5281/zenodo.18306410</p>
+</section>
+
+</div>
+
+<div id="prog"></div>
+<div id="tip"></div>
+<div id="ayuda"><div>
+  <h3>Atajos de teclado</h3>
+  <dl>
+    <dt>→ · Espacio</dt><dd>Siguiente diapositiva</dd>
+    <dt>←</dt><dd>Diapositiva anterior</dd>
+    <dt>F</dt><dd>Pantalla completa</dd>
+    <dt>Ctrl + S</dt><dd>Guardar con imágenes</dd>
+    <dt>Ctrl + P</dt><dd>Imprimir o guardar PDF</dd>
+    <dt>A</dt><dd>Animaciones sí / no</dd>
+    <dt>H</dt><dd>Mostrar u ocultar esta ayuda</dd>
+  </dl>
+</div></div>
+<div id="aviso"></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const fileInput = document.getElementById('file');
+  let actual = 0, destino = null, sinGuardar = false;
+
+  // Pie de cada diapositiva (se agrega una sola vez; queda en la copia guardada)
+  slides.forEach((s, i) => {
+    if (i === 0 || i === slides.length - 1 || s.querySelector('.foot')) return;
+    s.insertAdjacentHTML('beforeend', '<div class="foot"><span>Sunny.EM</span><span>' + (i + 1) + ' / ' + slides.length + '</span></div>');
+  });
+
+  function ir(n) {
+    actual = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === actual));
+    document.getElementById('prog').style.width = ((actual + 1) / slides.length * 100) + '%';
+    history.replaceState(null, '', '#' + (actual + 1));
+    contar(slides[actual]);
+  }
+  // ---------- Cifras que suben ----------
+  const miles = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  let pendientes = [];
+  function cifrasFinales() {
+    pendientes.forEach(clearTimeout);
+    pendientes = [];
+    document.querySelectorAll('[data-count]').forEach(e => { e.textContent = miles(e.dataset.count); });
+  }
+  function contar(s) {
+    cifrasFinales();
+    if (document.body.classList.contains('quieto')) return;
+    s.querySelectorAll('[data-count]').forEach(e => {
+      const meta = +e.dataset.count;
+      for (let k = 0; k <= 24; k++) {
+        const avance = 1 - Math.pow(1 - k / 24, 3);
+        pendientes.push(setTimeout(() => { e.textContent = miles(Math.round(meta * avance)); }, 300 + k * 40));
+      }
+    });
+  }
+
+  // ---------- Tooltip ----------
+  const tip = document.getElementById('tip');
+  function mostrarTip(e, texto) {
+    tip.textContent = texto;
+    tip.style.display = 'block';
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - 170) + 'px';
+    tip.style.top = (e.clientY + 14) + 'px';
+  }
+  const ocultarTip = () => { tip.style.display = 'none'; };
+  document.querySelectorAll('.barra .v').forEach(v => {
+    const nombre = v.closest('.barra').querySelector('span').textContent;
+    const serie = v.closest('.card') && v.closest('.card').querySelector('.leyenda') ? (v.classList.contains('base') ? '\nSolo voltaje' : '\nXGBoost') : '';
+    v.addEventListener('mousemove', (e) => mostrarTip(e, nombre + serie + ': ' + v.textContent.trim()));
+    v.addEventListener('mouseleave', ocultarTip);
+  });
+
+  // ---------- Gráficas de lecturas reales: [hora, voltaje, luz] por minuto ----------
+  const SERIE = [["09:36",3.999,705],["09:37",4.157,704],["09:38",4.239,703],["09:39",4.237,701],["09:40",4.254,708],["09:41",4.27,716],["09:42",4.285,721],["09:43",4.292,724],["09:44",4.29,723],["09:45",4.282,719],["09:46",4.274,715],["09:47",4.283,720],["09:48",4.27,715],["09:49",4.267,714],["09:50",4.268,715],["09:51",4.26,713],["09:52",4.256,711],["09:53",4.257,711],["09:54",4.251,709],["09:55",4.244,707],["09:56",4.246,708],["09:57",4.237,703],["09:58",4.26,703],["09:59",null,null],["10:00",4.487,701],["10:01",4.506,699],["10:02",4.902,699],["10:03",null,null],["10:04",4.454,697],["10:05",null,null],["10:06",null,null],["10:07",null,null],["10:08",null,null],["10:09",null,null],["10:10",null,null],["10:11",null,null],["10:12",null,null],["10:13",4.194,695],["10:14",4.192,695],["10:15",4.189,695],["10:16",4.19,695],["10:17",4.189,695],["10:18",4.19,695],["10:19",4.189,696],["10:20",4.188,696],["10:21",4.193,696],["10:22",4.197,696],["10:23",4.197,696],["10:24",4.198,696],["10:25",4.2,696],["10:26",4.198,696],["10:27",4.273,697],["10:28",4.238,698],["10:29",4.216,697],["10:30",4.22,697],["10:31",4.224,697],["10:32",4.223,698],["10:33",4.228,698],["10:34",4.228,697],["10:35",4.227,697],["10:36",4.231,697],["10:37",4.232,697],["10:38",4.235,697],["10:39",4.238,697],["10:40",4.244,698],["10:41",4.251,698],["10:42",4.255,698],["10:43",4.266,697],["10:44",4.266,697],["10:45",4.262,698],["10:46",4.263,698],["10:47",4.267,698],["10:48",4.263,698],["10:49",4.262,698],["10:50",4.267,699],["10:51",4.272,702],["10:52",4.269,701],["10:53",4.271,700],["10:54",4.27,699],["10:55",4.268,699],["10:56",4.264,698],["10:57",4.259,698],["10:58",4.257,698],["10:59",4.257,698],["11:00",4.257,698],["11:01",4.257,698],["11:02",4.259,698],["11:03",4.257,698],["11:04",4.257,698],["11:05",4.258,698],["11:06",4.26,698],["11:07",4.262,698],["11:08",4.266,698],["11:09",4.285,698],["11:10",4.356,698],["11:11",4.35,698],["11:12",4.356,698],["11:13",4.36,698],["11:14",4.339,698],["11:15",4.34,698],["11:16",4.351,698],["11:17",4.356,698],["11:18",4.361,698],["11:19",4.294,698],["11:20",4.263,698],["11:21",4.261,698],["11:22",4.261,698],["11:23",4.261,698],["11:24",4.262,698],["11:25",4.267,701],["11:26",4.271,702],["11:27",4.267,701],["11:28",4.264,699],["11:29",4.263,698],["11:30",4.261,698],["11:31",4.261,698],["11:32",4.261,698],["11:33",4.262,698],["11:34",4.262,698],["11:35",4.266,699],["11:36",4.263,698],["11:37",4.263,698],["11:38",4.264,698],["11:39",4.263,698],["11:40",4.263,698],["11:41",4.263,698],["11:42",4.264,698],["11:43",4.264,698],["11:44",4.262,698],["11:45",4.262,698],["11:46",4.262,698],["11:47",4.261,698],["11:48",4.262,698],["11:49",4.262,698],["11:50",4.265,698],["11:51",4.262,698],["11:52",4.262,698],["11:53",4.265,698],["11:54",4.262,698],["11:55",4.263,698],["11:56",4.265,698],["11:57",4.264,698],["11:58",4.264,698],["11:59",4.263,698],["12:00",4.264,698],["12:01",4.264,698],["12:02",4.264,698],["12:03",4.262,698],["12:04",4.264,698],["12:05",4.266,698],["12:06",4.267,698],["12:07",4.267,698],["12:08",4.266,698],["12:09",4.266,698],["12:10",4.267,698],["12:11",4.267,698],["12:12",4.267,698],["12:13",4.267,698],["12:14",4.267,698],["12:15",4.268,698],["12:16",4.267,698],["12:17",4.267,698],["12:18",4.267,697],["12:19",4.267,697],["12:20",4.267,697],["12:21",4.267,697],["12:22",4.266,697],["12:23",4.265,698],["12:24",4.267,697],["12:25",4.263,697],["12:26",4.262,697],["12:27",4.262,697],["12:28",4.262,698],["12:29",4.26,697],["12:30",4.262,697],["12:31",4.261,697],["12:32",4.259,697],["12:33",4.26,697],["12:34",4.261,697],["12:35",4.259,697],["12:36",4.257,697],["12:37",4.257,697],["12:38",4.255,697],["12:39",4.252,697],["12:40",4.252,697],["12:41",4.255,697],["12:42",4.256,697],["12:43",4.256,697],["12:44",4.254,697],["12:45",4.252,697],["12:46",4.252,697],["12:47",4.253,697],["12:48",4.252,697],["12:49",4.252,697],["12:50",4.252,697],["12:51",4.252,697],["12:52",4.253,697],["12:53",4.254,697],["12:54",4.254,697],["12:55",4.256,697],["12:56",4.255,697],["12:57",4.254,697],["12:58",4.252,697],["12:59",4.254,697],["13:00",4.254,697],["13:01",4.254,697],["13:02",4.257,696],["13:03",4.254,697],["13:04",4.256,696],["13:05",4.249,696],["13:06",4.234,697],["13:07",4.205,696],["13:08",4.202,697],["13:09",4.199,697],["13:10",4.198,697],["13:11",4.199,697],["13:12",4.198,697],["13:13",4.196,697],["13:14",4.195,697],["13:15",4.196,697],["13:16",4.196,697],["13:17",4.19,697],["13:18",4.191,697],["13:19",4.191,697],["13:20",4.19,697],["13:21",4.191,697],["13:22",4.189,697],["13:23",4.19,697],["13:24",4.189,697],["13:25",4.189,697],["13:26",4.188,697],["13:27",4.189,697],["13:28",4.19,697],["13:29",4.189,697],["13:30",4.189,697],["13:31",4.19,697],["13:32",4.192,697],["13:33",4.194,697],["13:34",4.192,697],["13:35",4.188,697],["13:36",4.186,697],["13:37",4.185,697],["13:38",4.185,697],["13:39",4.188,697],["13:40",4.188,697],["13:41",4.19,697],["13:42",4.187,696],["13:43",4.189,696],["13:44",4.189,696],["13:45",4.189,697],["13:46",4.191,696],["13:47",4.189,696],["13:48",null,null],["13:49",null,null],["13:50",null,null],["13:51",null,null],["13:52",null,null],["13:53",null,null],["13:54",null,null],["13:55",4.204,696],["13:56",4.186,696],["13:57",4.184,696],["13:58",4.184,696],["13:59",4.183,696],["14:00",4.182,696],["14:01",4.184,696],["14:02",4.179,696],["14:03",4.183,696],["14:04",4.181,696],["14:05",4.181,696],["14:06",4.184,696],["14:07",4.182,696],["14:08",4.178,696],["14:09",4.181,697],["14:10",4.185,697],["14:11",4.186,697],["14:12",4.182,697],["14:13",4.184,697],["14:14",4.189,697],["14:15",4.186,697],["14:16",4.183,697],["14:17",4.189,696],["14:18",4.187,696],["14:19",4.189,696],["14:20",4.189,696],["14:21",4.188,696],["14:22",4.19,696],["14:23",4.184,696],["14:24",4.184,697],["14:25",4.184,696],["14:26",4.185,696],["14:27",4.184,696],["14:28",4.184,697],["14:29",4.188,697],["14:30",4.189,697],["14:31",4.189,697],["14:32",4.19,697],["14:33",4.19,697],["14:34",4.189,697],["14:35",4.189,697],["14:36",4.193,697],["14:37",4.191,697],["14:38",4.192,697],["14:39",4.192,697],["14:40",4.193,697],["14:41",4.192,697],["14:42",4.193,697],["14:43",4.195,697],["14:44",4.194,697],["14:45",4.195,697],["14:46",4.194,697],["14:47",4.194,697]];
+  function lineas(id, col, min, max, marcas, W, H, dec, unidad) {
+    const caja = document.getElementById(id);
+    const L = 46, R = 8, T = 8, B = 20;
+    const X = (i) => L + i / (SERIE.length - 1) * (W - L - R);
+    const Y = (v) => T + (max - Math.max(min, Math.min(max, v))) / (max - min) * (H - T - B);
+    let d = '', abierto = false;
+    SERIE.forEach((f, i) => {
+      if (f[col] === null) { abierto = false; return; }
+      d += (abierto ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(f[col]).toFixed(1);
+      abierto = true;
+    });
+    const rejilla = marcas.map(v => '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#27272a"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v.toFixed(dec) + '</text>').join('');
+    const horas = SERIE.map((f, i) => f[0].endsWith(':00') ? '<text x="' + X(i) + '" y="' + (H - 4) + '" text-anchor="middle">' + f[0] + '</text>' : '').join('');
+    caja.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + rejilla + horas +
+      '<g class="trazo"><path d="' + d + '" fill="none" stroke="#FFDE00" stroke-width="2" stroke-linejoin="round"/></g>' +
+      '<line class="cruz" y1="' + T + '" y2="' + (H - B) + '" stroke="#f4f4f5" stroke-width="1" visibility="hidden"/></svg>';
+    const svg = caja.firstChild, cruz = svg.querySelector('.cruz');
+    svg.addEventListener('mousemove', (e) => {
+      const r = svg.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width * W;
+      const i = Math.max(0, Math.min(SERIE.length - 1, Math.round((x - L) / (W - L - R) * (SERIE.length - 1))));
+      cruz.setAttribute('x1', X(i)); cruz.setAttribute('x2', X(i)); cruz.setAttribute('visibility', 'visible');
+      mostrarTip(e, SERIE[i][0] + '\n' + (SERIE[i][col] === null ? 'sin lecturas válidas' : SERIE[i][col] + unidad));
+    });
+    svg.addEventListener('mouseleave', () => { cruz.setAttribute('visibility', 'hidden'); ocultarTip(); });
+  }
+  lineas('g-volt', 1, 3.9, 5.0, [4.0, 4.25, 4.5, 4.75, 5.0], 1118, 210, 2, ' V');
+  lineas('g-luz', 2, 690, 730, [690, 700, 710, 720, 730], 1118, 160, 0, ' (ADC)');
+
+  // ---------- Logos (Simple Icons). Se incrustan para que la copia guardada funcione sin internet ----------
+  document.querySelectorAll('[data-logo]').forEach(async (el) => {
+    const attr = el.tagName.toLowerCase() === 'img' ? 'src' : 'href';
+    if ((el.getAttribute(attr) || '').startsWith('data:')) return;
+    const url = 'https://cdn.simpleicons.org/' + el.dataset.logo + (el.dataset.color ? '/' + el.dataset.color : '');
+    el.addEventListener('error', () => { el.style.display = 'none'; });
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status);
+      const blob = await res.blob();
+      const lector = new FileReader();
+      lector.onload = () => el.setAttribute(attr, lector.result);
+      lector.readAsDataURL(blob);
+    } catch (err) {
+      el.setAttribute(attr, url);
+    }
+  });
+
+  function escalar() {
+    // zoom (no transform) para que el texto, el logo y los SVG se dibujen nítidos a cualquier tamaño
+    stage.style.zoom = Math.min(innerWidth / 1280, innerHeight / 720);
+  }
+
+  // ---------- Espacios para imágenes ----------
+  function preparar(slot) {
+    if (!slot.querySelector('.ph')) {
+      slot.innerHTML = '<div class="ph"><i>+</i><strong></strong><small></small></div>' +
+        '<div class="tools"><button type="button" data-a="cambiar">Cambiar</button><button type="button" data-a="quitar">Quitar</button></div>';
+      slot.querySelector('strong').textContent = slot.dataset.label;
+      slot.querySelector('small').innerHTML = '';
+      slot.querySelector('small').append(slot.dataset.hint, document.createElement('br'), 'Clic o arrastrá la imagen aquí');
+    }
+    slot.addEventListener('click', (e) => {
+      const accion = e.target.dataset.a;
+      if (accion === 'quitar') { quitar(slot); sinGuardar = true; return; }
+      if (accion === 'cambiar' || !slot.classList.contains('filled')) { destino = slot; fileInput.value = ''; fileInput.click(); }
+    });
+    slot.addEventListener('dragover', (e) => { e.preventDefault(); slot.classList.add('over'); });
+    slot.addEventListener('dragleave', () => slot.classList.remove('over'));
+    slot.addEventListener('drop', (e) => { e.preventDefault(); slot.classList.remove('over'); cargar(slot, e.dataTransfer.files[0]); });
+  }
+  function quitar(slot) {
+    const img = slot.querySelector('img');
+    if (img) img.remove();
+    slot.classList.remove('filled');
+  }
+  function poner(slot, src) {
+    quitar(slot);
+    const img = new Image();
+    img.src = src;
+    img.alt = slot.dataset.label;
+    slot.prepend(img);
+    slot.classList.add('filled');
+    sinGuardar = true;
+  }
+  // Reduce las fotos grandes para que el archivo guardado no pese demasiado
+  function cargar(slot, f) {
+    if (!f) return;
+    const lector = new FileReader();
+    lector.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 2400 / Math.max(img.width, img.height));
+        if (f.type === 'image/svg+xml' || k === 1) return poner(slot, lector.result);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        poner(slot, f.type === 'image/png' ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.88));
+      };
+      img.onerror = () => alert('No se pudo abrir esa imagen. Usá PNG, JPG o SVG (HEIC y PDF no sirven).');
+      img.src = lector.result;
+    };
+    lector.readAsDataURL(f);
+  }
+  document.querySelectorAll('.slot').forEach(preparar);
+  fileInput.addEventListener('change', () => cargar(destino, fileInput.files[0]));
+  // Evita que el navegador abra la imagen si se suelta fuera de un espacio
+  addEventListener('dragover', (e) => e.preventDefault());
+  addEventListener('drop', (e) => e.preventDefault());
+
+  // ---------- Guardar una copia autocontenida ----------
+  function guardar() {
+    if (document.activeElement) document.activeElement.blur();
+    cifrasFinales();
+    const copia = document.documentElement.cloneNode(true);
+    copia.querySelectorAll('.active,.over').forEach(e => e.classList.remove('active', 'over'));
+    copia.querySelector('#stage').removeAttribute('style');
+    copia.querySelector('#prog').removeAttribute('style');
+    copia.querySelector('body').removeAttribute('class');
+    copia.querySelector('#tip').removeAttribute('style');
+    copia.querySelector('#ayuda').classList.remove('ver');
+    copia.querySelector('#aviso').classList.remove('ver');
+    const url = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + copia.outerHTML], { type: 'text/html' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Sunny_EM_presentacion_final.html';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    sinGuardar = false;
+  }
+  addEventListener('beforeunload', (e) => { if (sinGuardar) { e.preventDefault(); e.returnValue = ''; } });
+  document.addEventListener('input', (e) => { if (e.target.isContentEditable) sinGuardar = true; });
+
+  // ---------- Controles (solo teclado) ----------
+  const ayuda = document.getElementById('ayuda'), aviso = document.getElementById('aviso');
+  let tAviso;
+  function avisar(texto) {
+    aviso.textContent = texto;
+    aviso.classList.add('ver');
+    clearTimeout(tAviso);
+    tAviso = setTimeout(() => aviso.classList.remove('ver'), 1400);
+  }
+  function alternarMotion() {
+    const quieto = document.body.classList.toggle('quieto');
+    document.querySelectorAll('svg').forEach(v => { if (v.pauseAnimations) { if (quieto) v.pauseAnimations(); else v.unpauseAnimations(); } });
+    if (quieto) cifrasFinales();
+    avisar('Animaciones: ' + (quieto ? 'no' : 'sí'));
+  }
+  addEventListener('beforeprint', cifrasFinales);
+  ayuda.addEventListener('click', () => ayuda.classList.remove('ver'));
+  const completa = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); avisar('Guardando copia con imágenes…'); return guardar(); }
+    if (e.target.isContentEditable) { if (e.key === 'Escape') e.target.blur(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); ir(actual + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); ir(actual - 1); }
+    else if (e.key === 'Home') ir(0);
+    else if (e.key === 'End') ir(slides.length - 1);
+    else if (k === 'f') completa();
+    else if (k === 'a') alternarMotion();
+    else if (k === 'h' || e.key === '?') ayuda.classList.toggle('ver');
+    else if (e.key === 'Escape') ayuda.classList.remove('ver');
+  });
+  addEventListener('resize', escalar);
+  escalar();
+  ir((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
