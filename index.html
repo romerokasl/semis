@@ -1031,8 +1031,8 @@
             style: { color: '#FFDE00', fontSize: '11px', fontFamily: 'JetBrains Mono' }
           },
           min: 0,
-          max: 10,
-          tickAmount: 5,
+          max: 6,
+          tickAmount: 6,
           labels: {
             style: { colors: '#FFDE00', fontFamily: 'JetBrains Mono' },
             formatter: val => Number(val).toFixed(1) + ' V'
@@ -1044,10 +1044,10 @@
             text: 'Corriente (mA)',
             style: { color: '#e4e4e7', fontSize: '11px', fontFamily: 'JetBrains Mono' }
           },
-          // Los datos siguen en A internamente; el eje se muestra en mA (0–500 mA)
+          // Los datos siguen en A internamente; el eje se muestra en mA (0–300 mA)
           min: 0,
-          max: 0.5,
-          tickAmount: 5,
+          max: 0.3,
+          tickAmount: 6,
           labels: {
             style: { colors: '#e4e4e7', fontFamily: 'JetBrains Mono' },
             formatter: val => Math.round(Number(val) * 1000) + ' mA'
