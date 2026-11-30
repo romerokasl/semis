@@ -523,7 +523,7 @@
               title="Clic para alternar visibilidad de Corriente"
             >
               <span class="w-2.5 h-2.5 rounded-sm bg-white"></span>
-              <span class="text-neutral-300 group-hover:text-white font-medium">Corriente (A)</span>
+              <span class="text-neutral-300 group-hover:text-white font-medium">Corriente (mA)</span>
             </button>
           </div>
 
@@ -642,8 +642,8 @@
             <div id="chart-irradiance" class="w-full h-full"></div>
           </div>
 
-          <!-- Irradiance & Efficiency Real vs. Nominal mini bars -->
-          <div class="pt-4 border-t border-brand-borderSubtle grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+          <!-- Irradiance mini bar -->
+          <div class="pt-4 border-t border-brand-borderSubtle grid grid-cols-1 gap-4 font-mono text-xs">
             <div class="space-y-1.5">
               <div class="flex justify-between text-neutral-400">
                 <span>Rango Exposición</span>
@@ -656,21 +656,6 @@
                 <span>0</span>
                 <span>500 (Nublado)</span>
                 <span>1200 W/m²</span>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-neutral-400">
-                <span>Eficiencia Real vs. Nominal</span>
-                <span class="text-brand-yellow font-semibold" id="chart-eff-display">0.0% <span class="text-neutral-500 font-normal">/ 20.5%</span></span>
-              </div>
-              <div class="w-full bg-neutral-900 rounded-full h-1.5 overflow-hidden border border-neutral-800">
-                <div id="chart-eff-progress-bar" class="bg-brand-yellow h-full transition-all duration-500" style="width: 85%;"></div>
-              </div>
-              <div class="flex justify-between text-[10px] text-neutral-500">
-                <span>0%</span>
-                <span id="chart-eff-ratio" class="text-neutral-400">PR: 0%</span>
-                <span>Nominal: 20.5%</span>
               </div>
             </div>
           </div>
@@ -1011,6 +996,13 @@
         { name: 'Corriente (A)', data: [] }
       ],
       colors: ['#FFDE00', '#FFFFFF'],
+      tooltip: {
+        ...baseChartOptions.tooltip,
+        y: {
+          formatter: (val, { seriesIndex }) => typeof val !== 'number' ? val
+            : (seriesIndex === 1 ? (val * 1000).toFixed(1) + ' mA' : val.toFixed(2) + ' V')
+        }
+      },
       chart: {
         ...baseChartOptions.chart,
         id: 'chart-vc',
@@ -1039,7 +1031,8 @@
             style: { color: '#FFDE00', fontSize: '11px', fontFamily: 'JetBrains Mono' }
           },
           min: 0,
-          max: 30,
+          max: 10,
+          tickAmount: 5,
           labels: {
             style: { colors: '#FFDE00', fontFamily: 'JetBrains Mono' },
             formatter: val => Number(val).toFixed(1) + ' V'
@@ -1048,14 +1041,16 @@
         {
           opposite: true,
           title: {
-            text: 'Corriente (A)',
+            text: 'Corriente (mA)',
             style: { color: '#e4e4e7', fontSize: '11px', fontFamily: 'JetBrains Mono' }
           },
+          // Los datos siguen en A internamente; el eje se muestra en mA (0–500 mA)
           min: 0,
-          max: 10,
+          max: 0.5,
+          tickAmount: 5,
           labels: {
             style: { colors: '#e4e4e7', fontFamily: 'JetBrains Mono' },
-            formatter: val => Number(val).toFixed(2) + ' A'
+            formatter: val => Math.round(Number(val) * 1000) + ' mA'
           }
         }
       ],
@@ -1197,8 +1192,8 @@
           return {
             categories,
             series: [
-              { name: 'Voltaje (V)', data: [20.4, 20.8, 21.1, 21.0, 20.7, 20.5, 20.9, 21.3, 21.5, 21.2, 20.9, 21.1] },
-              { name: 'Corriente (A)', data: [4.6, 4.8, 5.1, 5.0, 4.7, 4.5, 4.9, 5.2, 5.4, 5.1, 4.8, 5.0] }
+              { name: 'Voltaje (V)', data: [4.08, 4.16, 4.22, 4.2, 4.14, 4.1, 4.18, 4.26, 4.3, 4.24, 4.18, 4.22] },
+              { name: 'Corriente (A)', data: [0.102, 0.104, 0.105, 0.105, 0.103, 0.102, 0.104, 0.106, 0.107, 0.106, 0.104, 0.105] }
             ]
           };
         } else if (chartKey === 'irr') {
@@ -1221,8 +1216,8 @@
           return {
             categories,
             series: [
-              { name: 'Voltaje (V)', data: [12.2, 17.8, 21.4, 22.1, 21.8, 19.5, 14.1, 2.5] },
-              { name: 'Corriente (A)', data: [0.6, 2.8, 5.4, 6.2, 5.9, 4.1, 1.2, 0.0] }
+              { name: 'Voltaje (V)', data: [2.44, 3.56, 4.28, 4.42, 4.36, 3.9, 2.82, 0.5] },
+              { name: 'Corriente (A)', data: [0.061, 0.089, 0.107, 0.111, 0.109, 0.098, 0.07, 0.013] }
             ]
           };
         } else if (chartKey === 'irr') {
@@ -1245,8 +1240,8 @@
           return {
             categories,
             series: [
-              { name: 'Voltaje (V)', data: [20.8, 19.4, 21.2, 21.9, 18.7, 21.5, 21.0] },
-              { name: 'Corriente (A)', data: [5.1, 4.2, 5.3, 5.6, 3.8, 5.4, 5.0] }
+              { name: 'Voltaje (V)', data: [4.16, 3.88, 4.24, 4.38, 3.74, 4.3, 4.2] },
+              { name: 'Corriente (A)', data: [0.104, 0.097, 0.106, 0.11, 0.093, 0.107, 0.105] }
             ]
           };
         } else if (chartKey === 'irr') {
@@ -1269,8 +1264,8 @@
           return {
             categories,
             series: [
-              { name: 'Voltaje (V)', data: [20.6, 21.1, 20.4, 21.3] },
-              { name: 'Corriente (A)', data: [4.9, 5.2, 4.7, 5.3] }
+              { name: 'Voltaje (V)', data: [4.12, 4.22, 4.08, 4.26] },
+              { name: 'Corriente (A)', data: [0.103, 0.105, 0.102, 0.106] }
             ]
           };
         } else if (chartKey === 'irr') {
@@ -1516,7 +1511,7 @@
       const nowStr = new Date().toTimeString().split(' ')[0];
       historyData.timestamps.push(nowStr);
       historyData.voltage.push(Number(voltage.toFixed(2)));
-      historyData.current.push(Number(current.toFixed(2)));
+      historyData.current.push(Number(current.toFixed(4)));
       historyData.power.push(Number(power.toFixed(1)));
       historyData.irradiance.push(Math.round(irradiance));
       historyData.temperature.push(Number(temperature.toFixed(1)));
@@ -2342,8 +2337,7 @@
           anomaly_score: null,
           confidence_score: null
         }, latencia);
-        document.getElementById('xgb-affected-vars-container').innerHTML =
-          '<span class="text-[11px] text-neutral-400 font-mono">Estado por regla de voltaje (sin XGBoost)</span>';
+        document.getElementById('xgb-affected-vars-container').innerHTML = '';
         return;
       }
 
